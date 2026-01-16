@@ -2,6 +2,9 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QDebug>
+
+#include "CredentialsListModel.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -17,7 +20,12 @@ public:
     MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+private slots:
+    void on_addCredentials_clicked();
+
 private:
     Ui::MainWindow *ui;
+
+    QVector<Credentials> credentials_list;
 };
 #endif // MAINWINDOW_H
