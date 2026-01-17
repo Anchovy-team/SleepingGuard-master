@@ -7,6 +7,61 @@ CredentialsListModel::CredentialsListModel(QObject *parent)
     credentialsList.push_back(cred);
     cred =  Credentials("Coregarty Credentials Google", "google.com", "coregarty.fek@gmail.com", "12345678");
     credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
+    credentialsList.push_back(cred);
 }
 
 int CredentialsListModel::rowCount(const QModelIndex &parent) const
@@ -47,7 +102,10 @@ bool CredentialsListModel::setData(const QModelIndex &index, const QVariant &val
     }
     return false;
 }
-
+const Credentials &CredentialsListModel::credentialAt(int row) const
+{
+    return credentialsList.at(row);
+}
 /*bool CredentialsListModel::insertRows(int position, int rows, const QModelIndex &index)
 {
     beginInsertRows(QModelIndex(), position, position+rows-1);

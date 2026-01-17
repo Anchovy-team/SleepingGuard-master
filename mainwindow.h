@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QDebug>
+#include <QListView>
 
 #include "CredentialsListModel.h"
 
@@ -21,10 +22,14 @@ public:
     ~MainWindow();
 
 private slots:
-    void on_addCredentials_clicked();
+    void onCredentialSelected(const QModelIndex &current,
+                              const QModelIndex &previous);
 
 private:
     Ui::MainWindow *ui;
+
+    QListView *view;
+    CredentialsListModel* model;
 
     QVector<Credentials> credentials_list;
 };
