@@ -3,64 +3,9 @@
 CredentialsListModel::CredentialsListModel(QObject *parent)
     : QAbstractListModel{parent}
 {
-    Credentials cred = Credentials("Coregarty Credentials Firefox", "firefox.com", "coregarty.fek@gmail.com", "12345678");
+    Credentials cred = Credentials("Coregarty Credentials Firefox", "firefox.com", "coregarty.fek@firefox.com", "12345678");
     credentialsList.push_back(cred);
-    cred =  Credentials("Coregarty Credentials Google", "google.com", "coregarty.fek@gmail.com", "12345678");
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
-    credentialsList.push_back(cred);
+    cred =  Credentials("Coregarty Credentials Google", "google.com", "coregarty.fek@gmail.com", "87654321");
     credentialsList.push_back(cred);
 }
 
@@ -71,17 +16,26 @@ int CredentialsListModel::rowCount(const QModelIndex &parent) const
 
 QVariant CredentialsListModel::data(const QModelIndex &index, int role) const
 {
+
     if (!index.isValid())
         return QVariant();
-
+    const Credentials &cred = credentialsList[index.row()];
     if (index.row() >= credentialsList.size())
         return QVariant();
-
-    if (role == Qt::DisplayRole){
-        return credentialsList.at(index.row()).get_name();
+    switch(role){
+        case Qt::DisplayRole:
+            return cred.get_name();
+        case NameRole:
+            return cred.get_name();
+        case ResourceRole:
+            return cred.get_resource();
+        case UsernameRole:
+            return cred.get_username();
+        case PasswordRole:
+            return cred.get_password();
+        default:
+            return QVariant();
     }
-    else
-        return QVariant();
 }
 
 Qt::ItemFlags CredentialsListModel::flags(const QModelIndex &index) const
@@ -89,18 +43,33 @@ Qt::ItemFlags CredentialsListModel::flags(const QModelIndex &index) const
     if (!index.isValid())
         return Qt::ItemIsEnabled;
 
-    return QAbstractItemModel::flags(index) | Qt::ItemIsEditable;
+    return Qt::ItemIsSelectable
+           | Qt::ItemIsEnabled
+           | Qt::ItemIsEditable;
 }
 
 bool CredentialsListModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
-    if (index.isValid() && role == Qt::EditRole) {
 
-        credentialsList[index.row()].set_name(value.toString());
-        emit dataChanged(index, index, {role});
-        return true;
+    Credentials &cred = credentialsList[index.row()];
+    switch(role){
+        case NameRole:
+            cred.set_name(value.toString());
+            break;
+        case ResourceRole:
+            cred.set_resource(value.toString());
+            break;
+        case UsernameRole:
+            cred.set_username(value.toString());
+            break;
+        case PasswordRole:
+            cred.set_password(value.toString());
+            break;
+        default:
+            return false;
     }
-    return false;
+    emit dataChanged(index, index, {role});
+    return true;
 }
 const Credentials &CredentialsListModel::credentialAt(int row) const
 {

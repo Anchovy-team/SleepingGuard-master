@@ -5,11 +5,20 @@
 #include <QObject>
 
 #include "Credentials.h"
-
+///
+/// TODO: override [] operator(instead of setData)
+////
 class CredentialsListModel : public QAbstractListModel
 {
     Q_OBJECT
 public:
+    enum Roles {
+        NameRole = Qt::UserRole + 1,
+        ResourceRole,
+        UsernameRole,
+        PasswordRole
+    };
+
     explicit CredentialsListModel(QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
@@ -18,9 +27,6 @@ public:
     bool setData(const QModelIndex &index, const QVariant &value,
                  int role = Qt::EditRole) override;
     const Credentials &credentialAt(int row) const;
-
-    // bool insertRows(int position, int rows, const QModelIndex &index = QModelIndex()) override;
-    // bool removeRows(int position, int rows, const QModelIndex &index = QModelIndex()) override;
 
 private:
     QVector<Credentials> credentialsList;

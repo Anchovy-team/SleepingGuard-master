@@ -4,6 +4,7 @@
 #include <QMainWindow>
 #include <QDebug>
 #include <QListView>
+#include <QPushButton>
 
 #include "CredentialsListModel.h"
 
@@ -25,6 +26,14 @@ private slots:
     void onCredentialSelected(const QModelIndex &current,
                               const QModelIndex &previous);
 
+    void on_nameEditpushButton_clicked();
+
+    void on_resourceEditPushButton_clicked();
+
+    void on_usernameEditPushButton_clicked();
+
+    void on_passwordEditPushButton_clicked();
+
 private:
     Ui::MainWindow *ui;
 
@@ -32,5 +41,7 @@ private:
     CredentialsListModel* model;
 
     QVector<Credentials> credentials_list;
+
+    void changeEditMode(QLineEdit& lineEdit, QPushButton& pushButton, CredentialsListModel::Roles role);
 };
 #endif // MAINWINDOW_H
