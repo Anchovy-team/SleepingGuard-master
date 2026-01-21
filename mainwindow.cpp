@@ -23,7 +23,7 @@ void MainWindow::onCredentialSelected(const QModelIndex &current, const QModelIn
 {
     if (!current.isValid()) return;
 
-    const Credentials &cred = model->credentialAt(current.row());
+    const Credentials &cred = (*model)[current.row()];
     ui->nameEdit->setText(cred.get_name());
     ui->usernameEdit->setText(cred.get_username());
     ui->resourceEdit->setText(cred.get_resource());

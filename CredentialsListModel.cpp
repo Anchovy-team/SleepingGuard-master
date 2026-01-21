@@ -1,7 +1,6 @@
 #include "CredentialsListModel.h"
 
-CredentialsListModel::CredentialsListModel(QObject *parent)
-    : QAbstractListModel{parent}
+CredentialsListModel::CredentialsListModel(QObject *parent) : QAbstractListModel{parent}
 {
     Credentials cred = Credentials("Coregarty Credentials Firefox", "firefox.com", "coregarty.fek@firefox.com", "12345678");
     credentialsList.push_back(cred);
@@ -16,12 +15,14 @@ int CredentialsListModel::rowCount(const QModelIndex &parent) const
 
 QVariant CredentialsListModel::data(const QModelIndex &index, int role) const
 {
-
     if (!index.isValid())
         return QVariant();
-    const Credentials &cred = credentialsList[index.row()];
-    if (index.row() >= credentialsList.size())
+
+    const int row = index.row();
+    if (row < 0 || row >= credentialsList.size())
         return QVariant();
+
+    const Credentials &cred = credentialsList[row];
     switch(role){
         case Qt::DisplayRole:
             return cred.get_name();
@@ -50,8 +51,14 @@ Qt::ItemFlags CredentialsListModel::flags(const QModelIndex &index) const
 
 bool CredentialsListModel::setData(const QModelIndex &index, const QVariant &value, int role)
 {
+    if(!index.isValid())
+        return false;
 
-    Credentials &cred = credentialsList[index.row()];
+    const int row = index.row();
+    if (row < 0 || row >= credentialsList.size())
+        return false;
+
+    Credentials &cred = credentialsList[row];
     switch(role){
         case NameRole:
             cred.set_name(value.toString());
@@ -71,10 +78,12 @@ bool CredentialsListModel::setData(const QModelIndex &index, const QVariant &val
     emit dataChanged(index, index, {role});
     return true;
 }
-const Credentials &CredentialsListModel::credentialAt(int row) const
+
+const Credentials& CredentialsListModel::operator[](int row) const
 {
     return credentialsList.at(row);
 }
+
 /*bool CredentialsListModel::insertRows(int position, int rows, const QModelIndex &index)
 {
     beginInsertRows(QModelIndex(), position, position+rows-1);
