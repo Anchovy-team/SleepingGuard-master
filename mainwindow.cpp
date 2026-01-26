@@ -1,7 +1,10 @@
 #include "mainwindow.h"
 #include "./ui_mainwindow.h"
 
+#include <QCoreApplication>
+#include <QDir>
 #include <QItemSelectionModel>
+#include <QTimer>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -12,14 +15,33 @@ MainWindow::MainWindow(QWidget *parent)
     model = new CredentialsListModel(this);
     ui->listView->setModel(model);
 
+    const QString jsonPath = QDir(QCoreApplication::applicationDirPath()).filePath("credentials.json");
+
+    model->load(jsonPath);
+
+    auto autosave = [this, jsonPath]() { model->save(jsonPath); };
+
+    connect(model, &QAbstractItemModel::dataChanged, this, [=] { autosave(); });
+    connect(model, &QAbstractItemModel::rowsInserted, this, [=] { autosave(); });
+    connect(model, &QAbstractItemModel::rowsRemoved,  this, [=] { autosave(); });
+    connect(model, &QAbstractItemModel::modelReset,   this, [=] { autosave(); });
+
+    QTimer::singleShot(0, this, [this]() {
+        if (model->rowCount() > 0)
+            ui->listView->setCurrentIndex(model->index(0, 0));
+    });
+
     connect(ui->listView->selectionModel(),
             &QItemSelectionModel::currentChanged,
             this,
-            &MainWindow::onCredentialSelected);
+            [this](const QModelIndex &cur, const QModelIndex &) {
+                if (cur.isValid())
+                    loadFromModel(cur.row());
+                setEditMode(false);
+            });
 
     connect(ui->addButton, &QPushButton::clicked, this, [this]() {
         const QModelIndex idx = model->addEmpty();
-
         ui->listView->setCurrentIndex(idx);
         ui->listView->scrollTo(idx);
 
@@ -28,12 +50,26 @@ MainWindow::MainWindow(QWidget *parent)
         ui->usernameEdit->clear();
         ui->passwordEdit->clear();
 
-        setAllReadOnly(false);
-
-        setAllEditButtonsText("Save");
-
+        setEditMode(true);
         ui->nameEdit->setFocus();
     });
+
+    connect(ui->editSaveButton, &QPushButton::clicked, this, [this]() {
+        const QModelIndex idx = ui->listView->currentIndex();
+        if (!idx.isValid())
+            return;
+
+        if (!editMode) {
+            setEditMode(true);
+        } else {
+            if (!validate())
+                return;
+
+            saveToModel(idx.row());
+            setEditMode(false);
+        }
+    });
+
 }
 
 MainWindow::~MainWindow()
@@ -41,86 +77,64 @@ MainWindow::~MainWindow()
     delete ui;
 }
 
-void MainWindow::onCredentialSelected(const QModelIndex &current, const QModelIndex & /*previous*/)
+void MainWindow::selectFirst()
 {
-    if (!current.isValid()) {
-        clearRightPanel();
-        setAllReadOnly(true);
-        setAllEditButtonsText("Edit");
-        return;
-    }
-
-    const Credentials &cred = model->credentialAt(current.row());
-
-    ui->nameEdit->setText(cred.get_name());
-    ui->resourceEdit->setText(cred.get_resource());
-    ui->usernameEdit->setText(cred.get_username());
-    ui->passwordEdit->setText(cred.get_password());
-
-    setAllReadOnly(true);
-    setAllEditButtonsText("Edit");
-}
-
-void MainWindow::on_nameEditpushButton_clicked()
-{
-    changeEditMode(*ui->nameEdit, *ui->nameEditpushButton, CredentialsListModel::NameRole);
-}
-
-void MainWindow::on_resourceEditPushButton_clicked()
-{
-    changeEditMode(*ui->resourceEdit, *ui->resourceEditPushButton, CredentialsListModel::ResourceRole);
-}
-
-void MainWindow::on_usernameEditPushButton_clicked()
-{
-    changeEditMode(*ui->usernameEdit, *ui->usernameEditPushButton, CredentialsListModel::UsernameRole);
-}
-
-void MainWindow::on_passwordEditPushButton_clicked()
-{
-    changeEditMode(*ui->passwordEdit, *ui->passwordEditPushButton, CredentialsListModel::PasswordRole);
-}
-
-void MainWindow::changeEditMode(QLineEdit &lineEdit,
-                                QPushButton &pushButton,
-                                CredentialsListModel::Roles role)
-{
-    const QModelIndex idx = ui->listView->currentIndex();
-    if (!idx.isValid())
+    if (model->rowCount() == 0)
         return;
 
-    const bool nowReadOnly = !lineEdit.isReadOnly();
-    lineEdit.setReadOnly(nowReadOnly);
-    pushButton.setText(nowReadOnly ? "Edit" : "Save");
-
-    if (nowReadOnly) {
-        model->setData(idx, lineEdit.text(), role);
-    } else {
-        lineEdit.setFocus();
-        lineEdit.selectAll();
-    }
+    const QModelIndex idx = model->index(0, 0);
+    ui->listView->setCurrentIndex(idx);
 }
 
-void MainWindow::setAllReadOnly(bool ro)
+void MainWindow::setEditMode(bool enabled)
 {
-    ui->nameEdit->setReadOnly(ro);
-    ui->resourceEdit->setReadOnly(ro);
-    ui->usernameEdit->setReadOnly(ro);
-    ui->passwordEdit->setReadOnly(ro);
+    editMode = enabled;
+
+    ui->nameEdit->setReadOnly(!enabled);
+    ui->resourceEdit->setReadOnly(!enabled);
+    ui->usernameEdit->setReadOnly(!enabled);
+    ui->passwordEdit->setReadOnly(!enabled);
+
+    ui->editSaveButton->setText(enabled ? "Save" : "Edit");
 }
 
-void MainWindow::setAllEditButtonsText(const QString &text)
+void MainWindow::loadFromModel(int row)
 {
-    ui->nameEditpushButton->setText(text);
-    ui->resourceEditPushButton->setText(text);
-    ui->usernameEditPushButton->setText(text);
-    ui->passwordEditPushButton->setText(text);
+    const Credentials &c = model->credentialAt(row);
+
+    ui->nameEdit->setText(c.get_name());
+    ui->resourceEdit->setText(c.get_resource());
+    ui->usernameEdit->setText(c.get_username());
+    ui->passwordEdit->setText(c.get_password());
 }
 
-void MainWindow::clearRightPanel()
+void MainWindow::saveToModel(int row)
 {
-    ui->nameEdit->clear();
-    ui->resourceEdit->clear();
-    ui->usernameEdit->clear();
-    ui->passwordEdit->clear();
+    model->setData(model->index(row, 0), ui->nameEdit->text().trimmed(),
+                   CredentialsListModel::NameRole);
+    model->setData(model->index(row, 0), ui->resourceEdit->text().trimmed(),
+                   CredentialsListModel::ResourceRole);
+    model->setData(model->index(row, 0), ui->usernameEdit->text().trimmed(),
+                   CredentialsListModel::UsernameRole);
+    model->setData(model->index(row, 0), ui->passwordEdit->text(),
+                   CredentialsListModel::PasswordRole);
+}
+
+bool MainWindow::validate()
+{
+    auto mark = [](QLineEdit *le) {
+        const bool bad = le->text().trimmed().isEmpty();
+        le->setProperty("invalid", bad);
+        le->style()->unpolish(le);
+        le->style()->polish(le);
+        return !bad;
+    };
+
+    bool ok = true;
+    ok &= mark(ui->nameEdit);
+    ok &= mark(ui->resourceEdit);
+    ok &= mark(ui->usernameEdit);
+    ok &= mark(ui->passwordEdit);
+
+    return ok;
 }

@@ -1,21 +1,15 @@
 #include "CredentialsListModel.h"
 
+#include <QFile>
+#include <QFileInfo>
+#include <QDir>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+
 CredentialsListModel::CredentialsListModel(QObject *parent)
     : QAbstractListModel(parent)
 {
-    credentialsList.push_back(
-        Credentials("Coregarty Credentials Firefox",
-                    "firefox.com",
-                    "coregarty.fek@firefox.com",
-                    "12345678")
-        );
-
-    credentialsList.push_back(
-        Credentials("Coregarty Credentials Google",
-                    "google.com",
-                    "coregarty.fek@gmail.com",
-                    "87654321")
-        );
 }
 
 int CredentialsListModel::rowCount(const QModelIndex &parent) const
@@ -126,6 +120,68 @@ QHash<int, QByteArray> CredentialsListModel::roleNames() const
         {UsernameRole, "username"},
         {PasswordRole, "password"}
     };
+}
+
+void CredentialsListModel::clear()
+{
+    beginResetModel();
+    credentialsList.clear();
+    endResetModel();
+}
+
+bool CredentialsListModel::load(const QString &path)
+{
+    QFile f(path);
+
+    if (!f.exists())
+        return true;
+
+    if (!f.open(QIODevice::ReadOnly))
+        return false;
+
+    QJsonParseError e{};
+    const auto doc = QJsonDocument::fromJson(f.readAll(), &e);
+    if (e.error != QJsonParseError::NoError || !doc.isArray())
+        return false;
+
+    beginResetModel();
+    credentialsList.clear();
+
+    for (const auto &v : doc.array()) {
+        const auto o = v.toObject();
+        credentialsList.push_back(Credentials(
+            o["name"].toString(),
+            o["resource"].toString(),
+            o["username"].toString(),
+            o["password"].toString()
+        ));
+    }
+
+    endResetModel();
+    return true;
+}
+
+bool CredentialsListModel::save(const QString &path) const
+{
+    QFileInfo fi(path);
+    QDir().mkpath(fi.absolutePath());
+
+    QJsonArray a;
+    for (const auto &c : credentialsList) {
+        a.append(QJsonObject{
+            {"name", c.get_name()},
+            {"resource", c.get_resource()},
+            {"username", c.get_username()},
+            {"password", c.get_password()}
+        });
+    }
+
+    QFile f(path);
+    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+        return false;
+
+    f.write(QJsonDocument(a).toJson(QJsonDocument::Indented));
+    return true;
 }
 
 /*bool CredentialsListModel::insertRows(int position, int rows, const QModelIndex &index)

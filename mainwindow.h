@@ -2,8 +2,6 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QPushButton>
-#include <QLineEdit>
 #include <QModelIndex>
 
 #include "CredentialsListModel.h"
@@ -20,26 +18,18 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
-private slots:
-    void onCredentialSelected(const QModelIndex &current,
-                              const QModelIndex &previous);
-
-    void on_nameEditpushButton_clicked();
-    void on_resourceEditPushButton_clicked();
-    void on_usernameEditPushButton_clicked();
-    void on_passwordEditPushButton_clicked();
-
 private:
     Ui::MainWindow *ui = nullptr;
     CredentialsListModel *model = nullptr;
 
-    void changeEditMode(QLineEdit &lineEdit,
-                        QPushButton &pushButton,
-                        CredentialsListModel::Roles role);
+    bool editMode = false;
 
-    void setAllReadOnly(bool ro);
-    void setAllEditButtonsText(const QString &text);
-    void clearRightPanel();
+    void selectFirst();
+    void loadFromModel(int row);
+    void saveToModel(int row);
+
+    bool validate();
+    void setEditMode(bool enabled);
 };
 
 #endif // MAINWINDOW_H

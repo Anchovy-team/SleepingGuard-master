@@ -3,6 +3,7 @@
 
 #include <QAbstractListModel>
 #include <QVector>
+#include <QString>
 
 #include "Credentials.h"
 
@@ -29,6 +30,11 @@ public:
     void addCredential(const Credentials &cred);
 
     const Credentials& credentialAt(int row) const;
+
+    //JSON
+    bool load(const QString &path);
+    bool save(const QString &path) const;
+    void clear();
 
 protected:
     QHash<int, QByteArray> roleNames() const override;
