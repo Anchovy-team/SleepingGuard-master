@@ -19,32 +19,175 @@
   <property name="windowTitle">
    <string>MainWindow</string>
   </property>
+  <property name="styleSheet">
+   <string notr="true">* {
+    font-family: &quot;Segoe UI&quot;;
+    font-size: 14px;
+}
+
+#centralwidget {
+    background-color: #E9E9E9;
+}
+
+QPushButton {
+    background-color: #BEBEBE;
+    color: #1E1E1E;
+    border: none;
+    border-radius: 10px;
+    padding: 6px 14px;
+    outline: 0;
+}
+
+QPushButton:hover {
+    background-color: #AFAFAF;
+}
+
+QPushButton:pressed {
+    background-color: #9F9F9F;
+}
+
+QPushButton#addButton {
+    background-color: #3A7AFE;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 14px;
+    padding: 10px 18px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+QPushButton#addButton:hover {
+    background-color: #5A8DFF;
+}
+
+QPushButton#addButton:pressed {
+    background-color: #2F65D9;
+}
+
+QLineEdit {
+    background-color: #ECECEC;
+    color: #1E1E1E;
+    border: 1px solid #CFCFCF;
+    border-radius: 12px;
+    padding: 8px 12px;
+    selection-background-color: #3A7AFE;
+    selection-color: #FFFFFF;
+}
+
+QLineEdit:focus {
+    background-color: #FFFFFF;
+    border: 1px solid #3A7AFE;
+}
+
+QLabel {
+    color: #2A2A2A;
+}
+
+QScrollBar:vertical {
+    background: transparent;
+    width: 10px;
+    margin: 6px 0;
+}
+
+QScrollBar::handle:vertical {
+    background: #B0B0B0;
+    border-radius: 5px;
+    min-height: 30px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #9E9E9E;
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical {
+    height: 0px;
+}
+
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    background: transparent;
+}</string>
+  </property>
   <widget class="QWidget" name="centralwidget">
+   <property name="styleSheet">
+    <string notr="true"/>
+   </property>
    <layout class="QHBoxLayout" name="horizontalLayout">
     <item>
-     <widget class="QListView" name="listView">
-      <property name="sizePolicy">
-       <sizepolicy hsizetype="Minimum" vsizetype="Expanding">
-        <horstretch>0</horstretch>
-        <verstretch>0</verstretch>
-       </sizepolicy>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>0</width>
-        <height>0</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>1000</width>
-        <height>16777215</height>
-       </size>
-      </property>
-     </widget>
+     <layout class="QVBoxLayout" name="leftPanel">
+      <item>
+       <widget class="QPushButton" name="addButton">
+        <property name="styleSheet">
+         <string notr="true"/>
+        </property>
+        <property name="text">
+         <string>Add credentials</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QListView" name="listView">
+        <property name="enabled">
+         <bool>true</bool>
+        </property>
+        <property name="sizePolicy">
+         <sizepolicy hsizetype="Minimum" vsizetype="Expanding">
+          <horstretch>0</horstretch>
+          <verstretch>0</verstretch>
+         </sizepolicy>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>1000</width>
+          <height>16777215</height>
+         </size>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">QListView#listView {
+    background-color: #D0D0D0;
+    border: none;
+    border-radius: 18px;
+    padding: 6px;
+    color: #2A2A2A;
+    outline: 0;
+}
+
+QListView#listView::item {
+    background-color: transparent;
+    color: #2A2A2A;
+    padding: 10px 12px;
+    margin: 6px 4px;
+    border-radius: 12px;
+}
+
+QListView#listView::item:hover {
+    background-color: #D6D6D6;
+}
+
+QListView#listView::item:selected {
+    background-color: #a6a6a6;
+    color: #FFFFFF;
+    border: none;
+}
+
+QListView#listView:focus,
+QListView#listView::item:focus {
+    outline: none;
+}</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
     </item>
     <item>
-     <layout class="QVBoxLayout" name="verticalLayout">
+     <layout class="QVBoxLayout" name="rightPanel">
       <item>
        <layout class="QHBoxLayout" name="horizontalLayout_2">
         <item>
@@ -60,6 +203,9 @@
             <width>16777215</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="styleSheet">
+           <string notr="true"/>
           </property>
           <property name="readOnly">
            <bool>true</bool>
@@ -79,6 +225,9 @@
             <width>16777215</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="styleSheet">
+           <string notr="true"/>
           </property>
           <property name="text">
            <string>Edit</string>
@@ -109,6 +258,9 @@
             <height>16777215</height>
            </size>
           </property>
+          <property name="styleSheet">
+           <string notr="true"/>
+          </property>
           <property name="readOnly">
            <bool>true</bool>
           </property>
@@ -121,6 +273,9 @@
             <horstretch>0</horstretch>
             <verstretch>0</verstretch>
            </sizepolicy>
+          </property>
+          <property name="styleSheet">
+           <string notr="true"/>
           </property>
           <property name="text">
            <string>Edit</string>
@@ -145,6 +300,9 @@
             <height>16777215</height>
            </size>
           </property>
+          <property name="styleSheet">
+           <string notr="true"/>
+          </property>
           <property name="readOnly">
            <bool>true</bool>
           </property>
@@ -157,6 +315,9 @@
             <horstretch>0</horstretch>
             <verstretch>0</verstretch>
            </sizepolicy>
+          </property>
+          <property name="styleSheet">
+           <string notr="true"/>
           </property>
           <property name="text">
            <string>Edit</string>
@@ -181,6 +342,9 @@
             <height>16777215</height>
            </size>
           </property>
+          <property name="styleSheet">
+           <string notr="true"/>
+          </property>
           <property name="readOnly">
            <bool>true</bool>
           </property>
@@ -199,6 +363,9 @@
             <width>16777215</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="styleSheet">
+           <string notr="true"/>
           </property>
           <property name="text">
            <string>Edit</string>
@@ -220,24 +387,10 @@
         </property>
        </spacer>
       </item>
-      <item>
-       <layout class="QVBoxLayout" name="verticalLayout_3"/>
-      </item>
      </layout>
     </item>
    </layout>
   </widget>
-  <widget class="QMenuBar" name="menubar">
-   <property name="geometry">
-    <rect>
-     <x>0</x>
-     <y>0</y>
-     <width>800</width>
-     <height>23</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QStatusBar" name="statusbar"/>
  </widget>
  <resources/>
  <connections/>

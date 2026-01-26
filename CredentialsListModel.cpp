@@ -44,9 +44,7 @@ Qt::ItemFlags CredentialsListModel::flags(const QModelIndex &index) const
     if (!index.isValid())
         return Qt::ItemIsEnabled;
 
-    return Qt::ItemIsSelectable
-           | Qt::ItemIsEnabled
-           | Qt::ItemIsEditable;
+    return Qt::ItemIsSelectable | Qt::ItemIsEnabled;
 }
 
 bool CredentialsListModel::setData(const QModelIndex &index, const QVariant &value, int role)
