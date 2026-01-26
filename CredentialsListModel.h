@@ -2,7 +2,7 @@
 #define CREDENTIALSLISTMODEL_H
 
 #include <QAbstractListModel>
-#include <QObject>
+#include <QVector>
 
 #include "Credentials.h"
 
@@ -21,10 +21,17 @@ public:
     explicit CredentialsListModel(QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
-    QVariant data(const QModelIndex &index, int role) const override;
-    Qt::ItemFlags flags(const QModelIndex &index) const override;
+    QVariant data(const QModelIndex &index, int role = Qt::DisplayRole) const override;
     bool setData(const QModelIndex &index, const QVariant &value, int role = Qt::EditRole) override;
-    const Credentials& operator[](int row) const;
+    Qt::ItemFlags flags(const QModelIndex &index) const override;
+
+    QModelIndex addEmpty();
+    void addCredential(const Credentials &cred);
+
+    const Credentials& credentialAt(int row) const;
+
+protected:
+    QHash<int, QByteArray> roleNames() const override;
 
 private:
     QVector<Credentials> credentialsList;
