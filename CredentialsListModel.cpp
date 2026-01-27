@@ -3,9 +3,11 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QDir>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
+
+#include <QCborArray>
+#include <QCborMap>
+#include <QCborValue>
+#include <QCborParserError>
 
 CredentialsListModel::CredentialsListModel(QObject *parent)
     : QAbstractListModel(parent)
@@ -22,11 +24,11 @@ int CredentialsListModel::rowCount(const QModelIndex &parent) const
 QVariant CredentialsListModel::data(const QModelIndex &index, int role) const
 {
     if (!index.isValid())
-        return QVariant();
+        return {};
 
     const int row = index.row();
     if (row < 0 || row >= credentialsList.size())
-        return QVariant();
+        return {};
 
     const Credentials &cred = credentialsList[row];
 
@@ -41,7 +43,7 @@ QVariant CredentialsListModel::data(const QModelIndex &index, int role) const
     case PasswordRole:
         return cred.get_password();
     default:
-        return QVariant();
+        return {};
     }
 }
 
@@ -139,22 +141,30 @@ bool CredentialsListModel::load(const QString &path)
     if (!f.open(QIODevice::ReadOnly))
         return false;
 
-    QJsonParseError e{};
-    const auto doc = QJsonDocument::fromJson(f.readAll(), &e);
-    if (e.error != QJsonParseError::NoError || !doc.isArray())
+    const QByteArray bytes = f.readAll();
+
+    QCborParserError err{};
+    const QCborValue root = QCborValue::fromCbor(bytes, &err);
+    if (err.error != QCborError::NoError || !root.isArray())
         return false;
+
+    const QCborArray arr = root.toArray();
 
     beginResetModel();
     credentialsList.clear();
 
-    for (const auto &v : doc.array()) {
-        const auto o = v.toObject();
+    for (const QCborValue &v : arr) {
+        if (!v.isMap())
+            continue;
+
+        const QCborMap m = v.toMap();
+
         credentialsList.push_back(Credentials(
-            o["name"].toString(),
-            o["resource"].toString(),
-            o["username"].toString(),
-            o["password"].toString()
-        ));
+            m.value("name").toString(),
+            m.value("resource").toString(),
+            m.value("username").toString(),
+            m.value("password").toString()
+            ));
     }
 
     endResetModel();
@@ -166,22 +176,24 @@ bool CredentialsListModel::save(const QString &path) const
     QFileInfo fi(path);
     QDir().mkpath(fi.absolutePath());
 
-    QJsonArray a;
+    QCborArray arr;
+
     for (const auto &c : credentialsList) {
-        a.append(QJsonObject{
-            {"name", c.get_name()},
-            {"resource", c.get_resource()},
-            {"username", c.get_username()},
-            {"password", c.get_password()}
-        });
+        QCborMap m;
+        m.insert(QStringLiteral("name"),     QCborValue(c.get_name()));
+        m.insert(QStringLiteral("resource"), QCborValue(c.get_resource()));
+        m.insert(QStringLiteral("username"), QCborValue(c.get_username()));
+        m.insert(QStringLiteral("password"), QCborValue(c.get_password()));
+        arr.append(m);
     }
+
+    const QByteArray bytes = QCborValue(arr).toCbor();
 
     QFile f(path);
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
         return false;
 
-    f.write(QJsonDocument(a).toJson(QJsonDocument::Indented));
-    return true;
+    return f.write(bytes) == bytes.size();
 }
 
 bool CredentialsListModel::removeRows(int row, int count, const QModelIndex &parent)

@@ -208,7 +208,7 @@ QScrollBar::sub-page:vertical {
    <property name="styleSheet">
     <string notr="true"/>
    </property>
-   <layout class="QHBoxLayout" name="horizontalLayout">
+   <layout class="QHBoxLayout" name="horizontalLayout" stretch="2,8">
     <item>
      <layout class="QVBoxLayout" name="leftPanel">
       <item>
@@ -257,7 +257,7 @@ QScrollBar::sub-page:vertical {
         </property>
         <property name="maximumSize">
          <size>
-          <width>1000</width>
+          <width>8000</width>
           <height>16777215</height>
          </size>
         </property>
