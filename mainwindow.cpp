@@ -39,16 +39,54 @@ MainWindow::MainWindow(QWidget *parent)
     connect(ui->listView->selectionModel(),
             &QItemSelectionModel::currentChanged,
             this,
-            [this](const QModelIndex &cur, const QModelIndex &) {
+            [this](const QModelIndex &cur, const QModelIndex &prev) {
+
+                if (editMode) {
+                    if (!validate()) {
+                        if (prev.isValid()) {
+                            QSignalBlocker b(ui->listView->selectionModel());
+                            ui->listView->setCurrentIndex(prev);
+                        }
+                        ui->nameEdit->setFocus();
+                        return;
+                    }
+
+                    const QModelIndex curIdx = ui->listView->currentIndex();
+                    if (curIdx.isValid())
+                        saveToModel(curIdx.row());
+
+                    setEditMode(false);
+                }
+
                 ui->deleteButton->setEnabled(cur.isValid());
 
                 if (cur.isValid())
                     loadFromModel(cur.row());
+                else {
+                    ui->nameEdit->clear();
+                    ui->resourceEdit->clear();
+                    ui->usernameEdit->clear();
+                    ui->passwordEdit->clear();
+                }
 
                 setEditMode(false);
             });
 
     connect(ui->addButton, &QPushButton::clicked, this, [this]() {
+
+        if (editMode) {
+            if (!validate()) {
+                ui->nameEdit->setFocus();
+                return;
+            }
+
+            const QModelIndex curIdx = ui->listView->currentIndex();
+            if (curIdx.isValid())
+                saveToModel(curIdx.row());
+
+            setEditMode(false);
+        }
+
         const QModelIndex idx = model->addEmpty();
         ui->listView->setCurrentIndex(idx);
         ui->listView->scrollTo(idx);
