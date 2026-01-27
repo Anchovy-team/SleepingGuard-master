@@ -1,5 +1,5 @@
 #include "mainwindow.h"
-#include "./ui_mainwindow.h"
+#include "ui_mainwindow.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -11,6 +11,9 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+
+    setWindowTitle("Sleeping Guard");
+    setWindowIcon(QIcon(":/icons/resources/app.ico"));
 
     model = new CredentialsListModel(this);
     ui->listView->setModel(model);
@@ -31,12 +34,17 @@ MainWindow::MainWindow(QWidget *parent)
             ui->listView->setCurrentIndex(model->index(0, 0));
     });
 
+    ui->deleteButton->setEnabled(false);
+
     connect(ui->listView->selectionModel(),
             &QItemSelectionModel::currentChanged,
             this,
             [this](const QModelIndex &cur, const QModelIndex &) {
+                ui->deleteButton->setEnabled(cur.isValid());
+
                 if (cur.isValid())
                     loadFromModel(cur.row());
+
                 setEditMode(false);
             });
 
@@ -70,6 +78,33 @@ MainWindow::MainWindow(QWidget *parent)
         }
     });
 
+    connect(ui->deleteButton, &QPushButton::clicked, this, [this]() {
+        const QModelIndex idx = ui->listView->currentIndex();
+        if (!idx.isValid())
+            return;
+
+        const int row = idx.row();
+
+        setEditMode(false);
+
+        if (!model->removeRow(row))
+            return;
+
+        const int count = model->rowCount();
+        if (count <= 0) {
+            ui->nameEdit->clear();
+            ui->resourceEdit->clear();
+            ui->usernameEdit->clear();
+            ui->passwordEdit->clear();
+            ui->deleteButton->setEnabled(false);
+            return;
+        }
+
+        const int newRow = qMin(row, count - 1);
+        const QModelIndex newIdx = model->index(newRow, 0);
+        ui->listView->setCurrentIndex(newIdx);
+        ui->listView->scrollTo(newIdx);
+    });
 }
 
 MainWindow::~MainWindow()

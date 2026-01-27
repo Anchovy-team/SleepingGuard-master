@@ -184,6 +184,22 @@ bool CredentialsListModel::save(const QString &path) const
     return true;
 }
 
+bool CredentialsListModel::removeRows(int row, int count, const QModelIndex &parent)
+{
+    if (parent.isValid())
+        return false;
+
+    if (row < 0 || count <= 0 || (row + count) > credentialsList.size())
+        return false;
+
+    beginRemoveRows(QModelIndex(), row, row + count - 1);
+    for (int i = 0; i < count; ++i)
+        credentialsList.removeAt(row);
+    endRemoveRows();
+
+    return true;
+}
+
 /*bool CredentialsListModel::insertRows(int position, int rows, const QModelIndex &index)
 {
     beginInsertRows(QModelIndex(), position, position+rows-1);

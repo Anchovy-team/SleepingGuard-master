@@ -36,6 +36,11 @@ public:
     bool save(const QString &path) const;
     void clear();
 
+    bool removeRows(int row, int count, const QModelIndex &parent = QModelIndex()) override;
+    bool removeRow(int row, const QModelIndex &parent = QModelIndex()) {
+        return removeRows(row, 1, parent);
+    }
+
 protected:
     QHash<int, QByteArray> roleNames() const override;
 

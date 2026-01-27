@@ -19,6 +19,7 @@ set(PROJECT_SOURCES
         mainwindow.ui
         Credentials.h
         Credentials.cpp
+        resources.qrc
 )
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
