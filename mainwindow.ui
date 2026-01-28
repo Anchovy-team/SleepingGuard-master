@@ -373,6 +373,13 @@ QListView#listView::item:focus {
        <widget class="QLineEdit" name="passwordEdit"/>
       </item>
       <item alignment="Qt::AlignmentFlag::AlignRight">
+       <widget class="QPushButton" name="showPassword">
+        <property name="text">
+         <string>Show password</string>
+        </property>
+       </widget>
+      </item>
+      <item alignment="Qt::AlignmentFlag::AlignRight">
        <widget class="QPushButton" name="editSaveButton">
         <property name="sizePolicy">
          <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
