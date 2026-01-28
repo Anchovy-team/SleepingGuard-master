@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package guard;
+
+import "google/protobuf/empty.proto";
+
+service GuardService {
+  rpc ping (pingRequest) returns (pingReply);
+  rpc login(loginRequest) returns (loginReply);
+  rpc add_keys (addKeysRequest) returns(google.protobuf.Empty);
+  rpc get_keys(getKeysRequest) returns(getKeysReply);
+  rpc edit_keys(editKeysRequest) returns (google.protobuf.Empty);
+  rpc delete_keys(deleteKeysRequest) returns(google.protobuf.Empty);
+}
+
+message pingRequest{}
+
+message pingReply{
+  string pong = 1;
+}
+
+message loginRequest {
+  string passphrase = 1;
+}
+
+message loginReply {
+  string result = 1;
+}
+
+message addKeysRequest{
+  bytes key = 1;
+  bytes iv = 2;
+}
+
+message getKeysRequest{
+  uint64 i = 1;
+}
+
+message getKeysReply{
+  bytes key = 1;
+  bytes iv = 2;
+}
+
+message editKeysRequest{
+  uint64 i = 1;
+  bytes key = 2;
+  bytes iv = 3;
+}
+
+message deleteKeysRequest {
+  uint64 i = 1;
+}
