@@ -6,6 +6,7 @@
 #include <QString>
 
 #include "Credentials.h"
+#include "sguardkeyservice.h"
 
 class CredentialsListModel : public QAbstractListModel
 {

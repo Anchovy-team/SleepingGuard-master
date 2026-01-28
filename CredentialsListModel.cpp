@@ -70,7 +70,7 @@ bool CredentialsListModel::setData(const QModelIndex &index, const QVariant &val
         cred.set_username(value.toString());
         break;
     case PasswordRole:
-        cred.set_password(value.toString());
+        cred.set_password(value.toString().toUtf8());
         break;
     default:
         return false;
@@ -159,11 +159,20 @@ bool CredentialsListModel::load(const QString &path)
 
         const QCborMap m = v.toMap();
 
+        const QCborValue pwVal = m.value("password");
+        QByteArray password;
+
+        if (pwVal.isByteArray()) {
+            password = pwVal.toByteArray();
+        } else if (pwVal.isString()) {
+            password = pwVal.toString().toUtf8(); // fallback for old files
+        }
+
         credentialsList.push_back(Credentials(
             m.value("name").toString(),
             m.value("resource").toString(),
             m.value("username").toString(),
-            m.value("password").toString()
+            password
             ));
     }
 
