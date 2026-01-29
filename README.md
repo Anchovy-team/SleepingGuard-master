@@ -21,7 +21,7 @@ This repository contains the Qt-based admin console for creating, editing, and m
 ## Tech Stack
 
 - **Language**: C++17
-- **UI Framework**: Qt 6/5 Widgets
+- **UI Framework**: Qt 5 Widgets
 - **Build System**: CMake
 - **RPC**: gRPC + Protocol Buffers
 - **Crypto**: OpenSSL
