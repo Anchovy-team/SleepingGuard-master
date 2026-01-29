@@ -65,5 +65,4 @@ SleepingGuard-master/
 
 ## Related Repositories
 - **![SleepingGuard-key](https://github.com/Anchovy-team/SleepingGuard-Key)**
-- **![Frontend (Marketing / Web)](https://sleeping-guard.netlify.app)**
 
