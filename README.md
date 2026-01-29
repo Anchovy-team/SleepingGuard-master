@@ -47,8 +47,6 @@ cmake --build build
 ./build/Sleeping-Guard-Password-Manager
 ```
 
-> On macOS, the binary might be packaged as a .app bundle inside the build output.
-
 ## Project Structure
 
 ```
